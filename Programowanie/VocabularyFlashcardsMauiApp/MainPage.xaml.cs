@@ -39,27 +39,97 @@ Po naciśnięciu „Pokaż tłumaczenie”: dom.
 Po przejściu do kolejnej fiszki: tłumaczenie ponownie niewidoczne.
 */
 
+
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+
 namespace VocabularyFlashcardsMauiApp
 {
+    public class Flashcard
+    {
+        public string English { get; set; } = "";
+        public string Polish { get; set; } = "";
+    }
+
+    public class FlashcardsViewModel : INotifyPropertyChanged
+    {
+        private int currentPosition;
+
+        public ObservableCollection<Flashcard> Flashcards { get; } =
+            new ObservableCollection<Flashcard>
+            {
+                new Flashcard { English = "apple", Polish = "jabłko" },
+                new Flashcard { English = "house", Polish = "dom" },
+                new Flashcard { English = "dog", Polish = "pies" },
+                new Flashcard { English = "book", Polish = "książka" },
+                new Flashcard { English = "bike", Polish = "rower" }
+            };
+
+        public int CurrentPosition
+        {
+            get => currentPosition;
+            set
+            {
+                if (currentPosition != value)
+                {
+                    currentPosition = value;
+                    OnPropertyChanged();
+                }
+            }
+        }
+
+        public event PropertyChangedEventHandler? PropertyChanged;
+
+        private void OnPropertyChanged(
+            [CallerMemberName] string? propertyName = null)
+        {
+            PropertyChanged?.Invoke(
+                this,
+                new PropertyChangedEventArgs(propertyName));
+        }
+    }
+
     public partial class MainPage : ContentPage
     {
-        int count = 0;
+        private readonly FlashcardsViewModel viewModel;
 
         public MainPage()
         {
             InitializeComponent();
+
+            viewModel = new FlashcardsViewModel();
+            BindingContext = viewModel;
         }
 
-        private void OnCounterClicked(object? sender, EventArgs e)
+        private void OnShowTranslationClicked(
+            object sender,
+            EventArgs e)
         {
-            count++;
+            int position = FlashcardsCarousel.Position;
 
-            if (count == 1)
-                CounterBtn.Text = $"Clicked {count} time";
-            else
-                CounterBtn.Text = $"Clicked {count} times";
+            if (position >= 0 &&
+                position < viewModel.Flashcards.Count)
+            {
+                TranslationLabel.Text =
+                    viewModel.Flashcards[position].Polish;
+            }
+        }
 
-            SemanticScreenReader.Announce(CounterBtn.Text);
+        private void OnPositionChanged(
+            object sender,
+            PositionChangedEventArgs e)
+        {
+            TranslationLabel.Text = "";
+        }
+
+        private void OnRestartClicked(
+            object sender,
+            EventArgs e)
+        {
+            FlashcardsCarousel.Position = 0;
+
+            TranslationLabel.Text = "";
         }
     }
 }
