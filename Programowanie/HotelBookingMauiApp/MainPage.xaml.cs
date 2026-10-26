@@ -42,27 +42,132 @@ Dodatkowe wymagania:
 Dla chętnych: dodaj Slider pozwalający ustawić rabat od 0% do 20%. Aktualna wartość rabatu powinna być wyświetlana za pomocą Label i bindingu. Rabat należy uwzględnić w końcowej cenie rezerwacji.
 
 */
-namespace HotelBookingMauiApp
+
+using Java.Util;
+
+namespace HotelBookingMauiApp;
+
+public partial class MainPage : ContentPage
 {
-    public partial class MainPage : ContentPage
+    public MainPage()
     {
-        int count = 0;
+        InitializeComponent();
 
-        public MainPage()
+        DataPicker.MinimumDate = DateTime.Today;
+        DataPicker.Date = DateTime.Today;
+    }
+    private async void ObliczButton_Clicked(object sender, EventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(ImieEntry.Text))
         {
-            InitializeComponent();
+            await DisplayAlert(
+                "Błąd",
+                "Podaj imię i nazwisko.",
+                "OK");
+
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(EmailEntry.Text))
+        {
+            await DisplayAlert(
+                "Błąd",
+                "Podaj adres e-mail.",
+                "OK");
+
+            return;
+        }
+        if (DataPicker.Date < DateTime.Today)
+        {
+            await DisplayAlert(
+                "Błąd",
+                "Data przyjazdu nie może być wcześniejsza niż dzisiejsza.",
+                "OK");
+
+            return;
         }
 
-        private void OnCounterClicked(object? sender, EventArgs e)
+
+        if (PokojPicker.SelectedIndex == -1)
         {
-            count++;
+            await DisplayAlert(
+                "Błąd",
+                "Wybierz rodzaj pokoju.",
+                "OK");
 
-            if (count == 1)
-                CounterBtn.Text = $"Clicked {count} time";
-            else
-                CounterBtn.Text = $"Clicked {count} times";
-
-            SemanticScreenReader.Announce(CounterBtn.Text);
+            return;
         }
+        string imieNazwisko = ImieEntry.Text;
+        string email = EmailEntry.Text;
+
+        DateTime dataPrzyjazdu = DataPicker.Date;
+
+        int liczbaNocy = (int)NocStepper.Value;
+        int liczbaOsob = (int)OsobyStepper.Value;
+
+        string pokoj = PokojPicker.SelectedItem.ToString();
+
+        bool sniadanie = SniadanieSwitch.IsToggled;
+        bool parking = ParkingCheckBox.IsChecked;
+
+        double rabat = RabatSlider.Value;
+
+
+        double cenaPokoju = 0;
+        if (pokoj == "Pokój jednoosobowy")
+        {
+            cenaPokoju = 200;
+        }
+        else if (pokoj == "Pokój dwuosobowy")
+        {
+            cenaPokoju = 300;
+        }
+        else if (pokoj == "Apartament")
+        {
+            cenaPokoju = 550;
+        }
+
+        double kosztPokoju = cenaPokoju * liczbaNocy;
+        double kosztSniadania = 0;
+        if (sniadanie)
+        {
+            kosztSniadania = 40 * liczbaOsob * liczbaNocy;
+        }
+        double kosztParkingu = 0;
+
+        if (parking)
+        {
+            kosztParkingu = 30 * liczbaNocy;
+        }
+        double suma = kosztPokoju
+                    + kosztSniadania
+                    + kosztParkingu;
+
+
+        double kwotaRabatu = suma * rabat / 100;
+
+        double cenaKoncowa = suma - kwotaRabatu;
+
+
+        WynikLabel.Text =
+            "PODSUMOWANIE REZERWACJI\n\n" +
+
+            $"Imię i nazwisko: {imieNazwisko}\n" +
+            $"E-mail: {email}\n" +
+            $"Data przyjazdu: {dataPrzyjazdu:dd.MM.yyyy}\n" +
+            $"Rodzaj pokoju: {pokoj}\n" +
+            $"Liczba nocy: {liczbaNocy}\n" +
+            $"Liczba osób: {liczbaOsob}\n" +
+
+            $"Śniadanie: {(sniadanie ? "TAK" : "NIE")}\n" +
+            $"Parking: {(parking ? "TAK" : "NIE")}\n\n" +
+
+            $"Koszt pokoju: {kosztPokoju:0.00} zł\n" +
+            $"Koszt śniadania: {kosztSniadania:0.00} zł\n" +
+            $"Koszt parkingu: {kosztParkingu:0.00} zł\n" +
+
+            $"Rabat: {rabat:0}%\n" +
+            $"Kwota rabatu: {kwotaRabatu:0.00} zł\n\n" +
+
+            $"CAŁKOWITY KOSZT: {cenaKoncowa:0.00} zł";
     }
 }

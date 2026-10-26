@@ -32,27 +32,74 @@ Dla chętnych: zamiast przełącznika dostawy ekspresowej dodaj Picker, który p
 Wybrany sposób dostawy uwzględnij podczas obliczania końcowej ceny zamówienia.
 */
 
+
 namespace OrderCostCalculatorMauiApp
 {
     public partial class MainPage : ContentPage
     {
-        int count = 0;
-
         public MainPage()
         {
             InitializeComponent();
         }
 
-        private void OnCounterClicked(object? sender, EventArgs e)
+        private void OnQuantityChanged(object sender, ValueChangedEventArgs e)
         {
-            count++;
+            int quantity = (int)e.NewValue;
 
-            if (count == 1)
-                CounterBtn.Text = $"Clicked {count} time";
-            else
-                CounterBtn.Text = $"Clicked {count} times";
+            QuantityLabel.Text = $"Wybrana liczba sztuk: {quantity}";
+        }
 
-            SemanticScreenReader.Announce(CounterBtn.Text);
+        private void OnCalculateClicked(object sender, EventArgs e)
+        {
+            string productName = ProductNameEntry.Text?.Trim() ?? "";
+
+            if (string.IsNullOrWhiteSpace(productName))
+            {
+                DisplayAlert("Błąd", "Podaj nazwę produktu.", "OK");
+                return;
+            }
+
+            if (!decimal.TryParse(
+                PriceEntry.Text,
+                System.Globalization.NumberStyles.Number,
+                System.Globalization.CultureInfo.CurrentCulture,
+                out decimal price) || price < 0)
+            {
+                if (!decimal.TryParse(
+                    PriceEntry.Text,
+                    System.Globalization.NumberStyles.Number,
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    out price) || price < 0)
+                {
+                    DisplayAlert(
+                        "Błąd",
+                        "Podaj poprawną cenę, np. 120 lub 120,50.",
+                        "OK");
+                    return;
+                }
+            }
+
+            int quantity = (int)QuantityStepper.Value;
+
+            decimal total = price * quantity;
+
+            bool expressDelivery = ExpressDeliverySwitch.IsToggled;
+
+            if (expressDelivery)
+            {
+                total += 15m;
+            }
+
+            string delivery = expressDelivery ? "TAK (+15 zł)" : "NIE (0 zł)";
+
+            ResultLabel.Text =
+                $"Produkt: {productName}\n" +
+                $"Cena za sztukę: {price:F2} zł\n" +
+                $"Liczba sztuk: {quantity}\n" +
+                $"Dostawa ekspresowa: {delivery}\n" +
+                $"Koszt produktów: {(price * quantity):F2} zł\n" +
+                $"Koszt dostawy: {(expressDelivery ? 15m : 0m):F2} zł\n" +
+                $"RAZEM: {total:F2} zł";
         }
     }
 }
