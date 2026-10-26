@@ -43,7 +43,6 @@ Dla chętnych: dodaj Slider pozwalający ustawić rabat od 0% do 20%. Aktualna w
 
 */
 
-using Java.Util;
 
 namespace HotelBookingMauiApp;
 
