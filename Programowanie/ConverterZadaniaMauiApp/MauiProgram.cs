@@ -1,17 +1,18 @@
-﻿using ConverterZadaniaMauiApp;
+﻿
+using System.Globalization;
 
 namespace ConvertersPracticeMauiApp
 {
-    public static class MauiProgram
+   namespace ConvertersPracticeMauiApp
+{
+    public partial class App : Application
     {
-        public static MauiApp CreateMauiApp()
+        public App()
         {
-            var builder = MauiApp.CreateBuilder();
+            InitializeComponent();
 
-            builder
-                .UseMauiApp<App>();
-
-            return builder.Build();
+            MainPage = new MainPage();
         }
     }
+}
 }

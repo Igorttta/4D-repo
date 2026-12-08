@@ -127,7 +127,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VocabularyFlashcardsMauiApp
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "09.zadania converter", "09.zadania converter", "{3CAB7DB9-7D09-4815-9A33-8369EEDC4E7F}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConverterZadaniaMauiApp", "ConverterZadaniaMauiApp\ConverterZadaniaMauiApp.csproj", "{27AE625B-36FD-4B16-A300-53ADDA640999}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ConvertersPracticeMauiApp", "ConverterZadaniaMauiApp\ConvertersPracticeMauiApp.csproj", "{27AE625B-36FD-4B16-A300-53ADDA640999}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
